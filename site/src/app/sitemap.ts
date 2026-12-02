@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { href: "/", key: "home" },
     { href: "/resume", key: "work" },
+    { href: "/about", key: "about" },
     { href: "/education", key: "school" },
     { href: "/blog", key: "blog" },
     { href: "/photos", key: "photos" },

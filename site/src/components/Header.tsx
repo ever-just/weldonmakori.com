@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Home, Briefcase, GraduationCap, Pen, Camera, Mail, CalendarDays, Video, type LucideIcon } from "lucide-react";
+import { Home, Briefcase, User, GraduationCap, Pen, Camera, Mail, CalendarDays, Video, type LucideIcon } from "lucide-react";
 import { site, type PageKey } from "@/data/site";
 
 const allLinks: { href: string; label: string; icon: LucideIcon; settingKey: PageKey }[] = [
   { href: "/", label: "Home", icon: Home, settingKey: "home" },
   { href: "/resume", label: "Work", icon: Briefcase, settingKey: "work" },
+  { href: "/about", label: "About", icon: User, settingKey: "about" },
   { href: "/education", label: "School", icon: GraduationCap, settingKey: "school" },
   { href: "/blog", label: "Blog", icon: Pen, settingKey: "blog" },
   { href: "/photos", label: "Media", icon: Camera, settingKey: "photos" },

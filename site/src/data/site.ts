@@ -12,6 +12,7 @@ export const site = {
   pages: {
     home: true,
     work: true,
+    about: true,
     school: true,
     blog: true,
     photos: true,

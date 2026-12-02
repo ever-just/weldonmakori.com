@@ -29,24 +29,42 @@ import {
 } from "lucide-react";
 import { site } from "@/data/site";
 
-const timeline = [
-  { year: "2016", role: "Co-Owner", place: "WellDone Windows", logo: "/logos/welldone-windows.svg", note: "Built a loyal subscription base", icon: Home },
-  { year: "2017", role: "Sales Advisor", place: "Tesla", logo: "/logos/tesla.svg", note: "Model 3 ramp-up across multiple states", icon: Car },
-  { year: "2019", role: "Top Revenue Producer", place: "Sleep Number", logo: "/logos/sleep-number.png", note: "Led the org in monthly revenue", icon: BedDouble },
-  { year: "2021", role: "Inside Sales", place: "Renewal by Andersen", logo: "/logos/renewal-by-andersen.png", note: "Multi-channel growth", icon: Home },
-  { year: "2022", role: "Agent / Property Manager", place: "CapREIT", logo: "/logos/capreit.png", note: "Led new development lease-up", icon: Building2 },
-  { year: "2024", role: "COO", place: "Custom AI Studio", logo: "/logos/custom-ai-studio.png", note: "Scaled team and revenue rapidly", icon: Bot },
-  { year: "2025", role: "Founder", place: "Everjust", logo: "/logos/everjust.svg", note: "Technology & insurance optimization", icon: Shield },
-];
+/** Career timeline row, built from Supabase work/venture entries (see app/page.tsx). */
+export interface TimelineItem {
+  year: string;
+  role: string;
+  place: string;
+  logo: string | null;
+  note: string;
+}
 
-const ventures = [
-  { name: "Everjust", desc: "Technology & insurance optimization", icon: Shield, href: "https://everjust.co" },
-  { name: "Custom AI Studio", desc: "AI consulting (prev. COO)", icon: Bot, href: "https://customaistudio.io" },
-  { name: "Custom Agents", desc: "AI agents for iMessage, email, phone", icon: Smartphone, href: "https://customagents.io" },
-  { name: "Gasolina.ai", desc: "Talent management for creators", icon: Music, href: undefined },
-  { name: "Minnesota.CEO", desc: "Celebrating MN business leaders", icon: Crown, href: undefined },
-  { name: "SMS", desc: "Airbnb for community gatherings", icon: CalendarDays, href: undefined },
-];
+/** Venture card, built from Supabase venture entries + projects. */
+export interface VentureItem {
+  name: string;
+  desc: string;
+  href?: string;
+}
+
+function iconForPlace(place: string): LucideIcon {
+  if (/tesla/i.test(place)) return Car;
+  if (/sleep number/i.test(place)) return BedDouble;
+  if (/capreit|arasan|apartment/i.test(place)) return Building2;
+  if (/windows|andersen/i.test(place)) return Home;
+  if (/custom ai|agents/i.test(place)) return Bot;
+  if (/everjust|marsh/i.test(place)) return Shield;
+  if (/award|intern/i.test(place)) return Award;
+  return TrendingUp;
+}
+
+function iconForVenture(name: string): LucideIcon {
+  if (/everjust/i.test(name)) return Shield;
+  if (/agents/i.test(name)) return Smartphone;
+  if (/custom ai|domain/i.test(name)) return Bot;
+  if (/minnesota\.ceo/i.test(name)) return Crown;
+  if (/vivid|energy/i.test(name)) return Music;
+  if (/finish|windows/i.test(name)) return Home;
+  return CalendarDays;
+}
 
 const expertise = [
   "Sales & Revenue Growth",
@@ -66,7 +84,13 @@ const socialIcons: Record<string, LucideIcon> = {
 
 const socials = site.socials.map((s) => ({ ...s, icon: socialIcons[s.label] ?? Sparkles }));
 
-export default function HomePage() {
+export default function HomePage({
+  timeline,
+  ventures,
+}: {
+  timeline: TimelineItem[];
+  ventures: VentureItem[];
+}) {
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
@@ -214,6 +238,13 @@ export default function HomePage() {
               business law and actuarial science at the University of
               St.&nbsp;Thomas. Risk management is what I find most interesting.
             </p>
+            <Link
+              href="/about"
+              className="group mt-6 inline-flex items-center gap-2 text-sm text-white/40 hover:text-white/70 transition-colors"
+            >
+              More about me
+              <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </Link>
             <div className="mt-10 flex gap-4">
               {socials.map((s) => {
                 const Icon = s.icon;
@@ -254,7 +285,7 @@ export default function HomePage() {
 
           <div className="space-y-0">
             {timeline.map((item, i) => {
-              const Icon = item.icon;
+              const Icon = iconForPlace(item.place);
               return (
                 <motion.div
                   key={`${item.year}-${item.place}`}
@@ -266,13 +297,17 @@ export default function HomePage() {
                 >
                   <span className="text-white/20 text-xs sm:text-sm font-mono">{item.year}</span>
                   <div className="hidden md:flex w-10 h-10 rounded-lg bg-white/[0.03] items-center justify-center shrink-0 overflow-hidden group-hover:bg-white/[0.06] transition-colors">
-                    <Image
-                      src={item.logo}
-                      alt={`${item.place} logo`}
-                      width={24}
-                      height={24}
-                      className="w-6 h-6 object-contain"
-                    />
+                    {item.logo ? (
+                      <Image
+                        src={item.logo}
+                        alt={`${item.place} logo`}
+                        width={24}
+                        height={24}
+                        className="w-6 h-6 object-contain"
+                      />
+                    ) : (
+                      <Icon size={16} className="text-white/30" />
+                    )}
                   </div>
                   <span className="text-white/60 text-sm font-medium hidden md:flex items-center gap-2">
                     <Icon size={13} className="text-white/20 shrink-0" />
@@ -324,7 +359,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-5">
           {ventures.map((v, i) => {
-            const Icon = v.icon;
+            const Icon = iconForVenture(v.name);
             const Wrapper = v.href ? "a" : "div";
             const wrapperProps = v.href
               ? { href: v.href, target: "_blank" as const, rel: "noopener noreferrer" }
