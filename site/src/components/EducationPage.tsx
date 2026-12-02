@@ -23,9 +23,9 @@ const degrees: Institution[] = [
   {
     name: "University of St. Thomas",
     location: "St. Paul, MN",
-    degree: "BS Business Administration",
-    major: "Law & Compliance",
-    minor: "Actuarial Science",
+    degree: "Bachelor of Science",
+    major: "Business Law & Compliance",
+    minor: "Actuarial Science (Risk Management)",
     college: "Opus College of Business",
     period: "Fall 2017 – Spring 2026",
     terms: [
