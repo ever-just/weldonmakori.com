@@ -4,19 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Home, Briefcase, User, GraduationCap, Pen, Camera, Mail, CalendarDays, Video, type LucideIcon } from "lucide-react";
+import { Briefcase, User, Pen, Mail, type LucideIcon } from "lucide-react";
 import { site, type PageKey } from "@/data/site";
 
+// Primary nav stays short; School, Calendar and Call live in the footer.
 const allLinks: { href: string; label: string; icon: LucideIcon; settingKey: PageKey }[] = [
-  { href: "/", label: "Home", icon: Home, settingKey: "home" },
   { href: "/resume", label: "Work", icon: Briefcase, settingKey: "work" },
   { href: "/about", label: "About", icon: User, settingKey: "about" },
-  { href: "/education", label: "School", icon: GraduationCap, settingKey: "school" },
-  { href: "/blog", label: "Blog", icon: Pen, settingKey: "blog" },
-  { href: "/photos", label: "Media", icon: Camera, settingKey: "photos" },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays, settingKey: "calendar" },
-  { href: "/contact", label: "Say Hi", icon: Mail, settingKey: "contact" },
-  { href: "/call", label: "Call", icon: Video, settingKey: "call" },
+  { href: "/blog", label: "Writing", icon: Pen, settingKey: "blog" },
+  { href: "/contact", label: "Contact", icon: Mail, settingKey: "contact" },
 ];
 
 export default function Header() {
@@ -41,7 +37,7 @@ export default function Header() {
       }`}
     >
       <nav className="max-w-7xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
-        <Link href="/" className="text-sm font-medium tracking-[0.2em] uppercase text-white/90 hover:text-white transition-colors">
+        <Link href="/" className="font-serif text-xl tracking-tight text-white/90 hover:text-white transition-colors">
           Weldon Makori
         </Link>
 

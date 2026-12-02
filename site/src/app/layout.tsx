@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -7,6 +7,13 @@ import Footer from "@/components/Footer";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -20,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s | Weldon Makori",
   },
   description:
-    "Weldon Makori's official personal website. Discover Weldon's professional work, projects, education, blog posts, and gallery. Connect with Weldon Makori.",
+    "Weldon Makori — Minneapolis founder of EVERJUST (Custom Agents, Custom Domain, Minnesota.CEO). Former top seller at Tesla and Sleep Number, co-founder and COO of Custom AI Studio.",
   keywords: [
     "Weldon",
     "Weldon Makori",
@@ -38,21 +45,14 @@ export const metadata: Metadata = {
     siteName: "Weldon Makori",
     title: "Weldon Makori",
     description:
-      "Weldon Makori's official personal website. Discover Weldon's professional work, projects, education, and more.",
-    images: [
-      {
-        url: "https://weldon.lol/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Weldon Makori — Founder · Builder · Minneapolis",
-      },
-    ],
+      "Founder of EVERJUST. I build AI products — and I learned to sell long before I learned to code.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Weldon Makori — Founder of EVERJUST, Minneapolis" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Weldon Makori",
-    description:
-      "Weldon Makori's official personal website.",
+    description: "Founder of EVERJUST. I build AI products — and I learned to sell long before I learned to code.",
+    images: ["/og.png"],
     creator: "@makori_weldon",
   },
   metadataBase: new URL("https://weldon.lol"),
@@ -66,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} antialiased grain`}
+        className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased grain`}
       >
         <Header />
         <main className="min-h-screen pt-16">{children}</main>
@@ -81,7 +81,8 @@ export default function RootLayout({
               url: "https://weldon.lol",
               email: "mailto:weldonmakori@outlook.com",
               jobTitle: "Founder",
-              worksFor: { "@type": "Organization", name: "Everjust", url: "https://everjust.co" },
+              worksFor: { "@type": "Organization", name: "EVERJUST", url: "https://everjust.app" },
+              alumniOf: { "@type": "CollegeOrUniversity", name: "University of St. Thomas" },
               address: { "@type": "PostalAddress", addressLocality: "Minneapolis", addressRegion: "MN", addressCountry: "US" },
               sameAs: [
                 "https://www.linkedin.com/in/weldonmakori/",

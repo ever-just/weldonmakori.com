@@ -15,7 +15,7 @@ export const site = {
     about: true,
     school: true,
     blog: true,
-    photos: true,
+    photos: false, // no photos/videos yet — turn back on once media.ts has content
     calendar: true,
     contact: true,
     call: true,

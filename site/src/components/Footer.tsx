@@ -5,13 +5,14 @@ import { Mail } from "lucide-react";
 import { site, type PageKey } from "@/data/site";
 
 const allLinks: { href: string; label: string; settingKey: PageKey }[] = [
-  { href: "/", label: "Home", settingKey: "home" },
   { href: "/resume", label: "Work", settingKey: "work" },
-  { href: "/education", label: "School", settingKey: "school" },
-  { href: "/blog", label: "Blog", settingKey: "blog" },
+  { href: "/about", label: "About", settingKey: "about" },
+  { href: "/education", label: "Education", settingKey: "school" },
+  { href: "/blog", label: "Writing", settingKey: "blog" },
   { href: "/photos", label: "Media", settingKey: "photos" },
   { href: "/calendar", label: "Calendar", settingKey: "calendar" },
-  { href: "/contact", label: "Say Hi", settingKey: "contact" },
+  { href: "/call", label: "Video call", settingKey: "call" },
+  { href: "/contact", label: "Contact", settingKey: "contact" },
 ];
 
 const socials = site.socials;
@@ -40,11 +41,9 @@ export default function Footer() {
 
         <div className="flex flex-col md:flex-row justify-between gap-12">
           <div>
-            <p className="text-sm font-medium tracking-[0.2em] uppercase text-white/90">
-              Weldon Makori
-            </p>
-            <p className="mt-3 text-sm text-white/30 max-w-xs leading-relaxed">
-              Minneapolis, MN
+            <p className="font-serif text-2xl text-white/90">Weldon Makori</p>
+            <p className="mt-3 text-sm text-white/35 max-w-xs leading-relaxed">
+              Founder of EVERJUST · Minneapolis, MN
             </p>
           </div>
 

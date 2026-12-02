@@ -64,6 +64,11 @@ export interface Project {
   venture: string | null;
 }
 
+export interface Stat {
+  value: string;
+  label: string;
+}
+
 export interface Profile {
   full_name: string;
   headline: string | null;
@@ -73,6 +78,9 @@ export interface Profile {
   public_email: string | null;
   links: Record<string, string>;
   avatar_url: string | null;
+  now: string | null;
+  stats: Stat[];
+  facts: { label: string; value: string }[];
 }
 
 export interface ProfileData {
@@ -90,7 +98,8 @@ const ENTRY_COLUMNS =
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-    cache: "force-cache",
+    // Dev: always fresh so Supabase edits show on reload. Build: fetched once (prebuild clears the cache).
+    cache: process.env.NODE_ENV === "development" ? "no-store" : "force-cache",
   });
   if (!res.ok) {
     throw new Error(`Supabase ${path} -> ${res.status}: ${await res.text()}`);
@@ -104,7 +113,9 @@ let cached: Promise<ProfileData> | null = null;
 export function getProfileData(): Promise<ProfileData> {
   cached ??= (async () => {
     const [profiles, categories, entries, skills, projects] = await Promise.all([
-      get<Profile[]>("profile?select=full_name,headline,bio_short,bio_long,location,public_email,links,avatar_url"),
+      get<Profile[]>(
+        "profile?select=full_name,headline,bio_short,bio_long,location,public_email,links,avatar_url,now,stats,facts",
+      ),
       get<Category[]>("categories?select=*&order=sort_order"),
       get<Entry[]>(`entries?select=${ENTRY_COLUMNS}&order=start_date.desc.nullslast,sort_order`),
       get<Skill[]>("skills?select=id,skill_group,name,level,years,sort_order&order=sort_order,name"),
@@ -134,6 +145,14 @@ export function formatPeriod(e: Pick<Entry, "start_date" | "end_date" | "is_curr
   return start ?? end ?? "";
 }
 
+/** Year-only range: "2018 – 2019", "2025 – Now", "2017". */
+export function formatYears(e: Pick<Entry, "start_date" | "end_date" | "is_current">): string {
+  const s = e.start_date?.slice(0, 4);
+  const end = e.is_current ? "Now" : e.end_date?.slice(0, 4);
+  if (s && end && s !== end) return `${s} – ${end}`;
+  return s ?? end ?? "";
+}
+
 export function yearOf(e: Pick<Entry, "start_date" | "end_date">): string | null {
   return (e.start_date ?? e.end_date)?.slice(0, 4) ?? null;
 }
@@ -141,3 +160,24 @@ export function yearOf(e: Pick<Entry, "start_date" | "end_date">): string | null
 export function byCategory(entries: Entry[], ...keys: string[]): Entry[] {
   return entries.filter((e) => keys.includes(e.category));
 }
+
+/** Hostname for display, e.g. "https://customagents.io/" → "customagents.io". */
+export function host(url: string | null | undefined): string {
+  if (!url) return "";
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/** Paragraphs from a multi-paragraph text field. */
+export function paragraphs(text: string | null | undefined): string[] {
+  return (text ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/** Roles that mean "did something" at an event, not just attended. */
+export const ACTIVE_ROLES = ["organizer", "host", "speaker", "guest", "builder", "winner", "finalist"];

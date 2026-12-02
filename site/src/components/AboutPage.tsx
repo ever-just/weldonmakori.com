@@ -1,154 +1,179 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { useMemo, useState } from "react";
-import type { Category, Entry } from "@/lib/profile";
-import { formatPeriod } from "@/lib/profile";
+import { motion } from "framer-motion";
+import type { Entry, Profile } from "@/lib/profile";
+import { paragraphs } from "@/lib/profile";
 import { shortOrg } from "@/lib/logos";
+import { site } from "@/data/site";
+import { ArrowLink, Reveal, RoleChip, Section } from "@/components/ui";
 
-export interface AboutGroup {
-  category: Category;
-  entries: Entry[];
+export interface Interest {
+  id: number;
+  label: string; // category label, e.g. "Sports & Fitness"
+  title: string;
+  summary: string | null;
 }
 
-function EntryCard({ e, label }: { e: Entry; label?: string }) {
-  const body = e.summary ?? e.highlights[0];
-  const period = formatPeriod(e);
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.3 }}
-      className="glass-card p-6 h-full flex flex-col"
-    >
-      <div className="flex items-center justify-between gap-3 text-[11px] tracking-[0.2em] uppercase">
-        {label && <span className="text-purple-300/50">{label}</span>}
-        {period && <span className="text-white/25 font-mono normal-case tracking-normal">{period}</span>}
-      </div>
-      <h3 className="text-white text-base font-medium mt-3">{e.title}</h3>
-      {e.organization && <p className="text-sm text-white/35 mt-1">{shortOrg(e.organization)}</p>}
-      {body && <p className="text-sm text-white/45 mt-3 leading-relaxed">{body}</p>}
-      {e.url && (
-        <a
-          href={e.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-auto pt-4 inline-flex items-center gap-1 text-xs text-white/35 hover:text-white/70 transition-colors"
-        >
-          Link <ArrowUpRight size={12} />
-        </a>
-      )}
-    </motion.div>
-  );
-}
+const ease = [0.25, 0.4, 0.25, 1] as const;
 
 export default function AboutPage({
-  groups,
+  profile,
   milestones,
+  interests,
+  community,
 }: {
-  groups: AboutGroup[];
+  profile: Profile | null;
   milestones: Entry[];
+  interests: Interest[];
+  community: Entry[];
 }) {
-  const [active, setActive] = useState<string>("all");
-  const tabs = useMemo(
-    () => [{ key: "all", label: "Everything" }, ...groups.map((g) => ({ key: g.category.key, label: g.category.label }))],
-    [groups],
-  );
-  const shown = active === "all" ? groups : groups.filter((g) => g.category.key === active);
+  const story = paragraphs(profile?.bio_long);
+  const email = profile?.public_email ?? site.email;
+  const byYear = milestones.reduce<[string, Entry[]][]>((acc, m) => {
+    const y = m.start_date?.slice(0, 4) ?? "";
+    const last = acc[acc.length - 1];
+    if (last && last[0] === y) last[1].push(m);
+    else acc.push([y, [m]]);
+    return acc;
+  }, []);
 
   return (
-    <>
-      {/* Hero */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pt-24 md:pt-36 pb-16 md:pb-24">
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          <p className="text-[11px] tracking-[0.3em] uppercase text-white/30 mb-6">About</p>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-[0.95] text-white">
-            Beyond the
-            <br />
-            <span className="text-white/20">resume</span>
-          </h1>
-          <p className="mt-8 text-white/50 max-w-xl leading-relaxed">
-            Born in Nairobi, raised in Minnesota. Runner, builder, community organizer —
-            the people, places and moments that shaped the work.
-          </p>
-          <Link
-            href="/resume"
-            className="group mt-8 inline-flex items-center gap-2 text-sm text-white/50 border-b border-white/10 pb-1 hover:border-white/30 hover:text-white/80 transition-colors"
+    <div className="max-w-6xl mx-auto px-6 md:px-10">
+      {/* ── Story ── */}
+      <section className="pt-20 md:pt-32 pb-20 md:pb-28 grid lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-20">
+        <div>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="eyebrow">
+            About
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease }}
+            className="mt-6 font-serif text-6xl md:text-8xl leading-[0.92] tracking-[-0.02em] text-white"
           >
-            Looking for the professional side? See the resume
-            <ArrowUpRight size={14} className="opacity-30 group-hover:opacity-70 transition-opacity" />
-          </Link>
+            Hi, I&apos;m <span className="italic text-white/80">Weldon.</span>
+          </motion.h1>
+
+          {profile && profile.facts.length > 0 && (
+            <motion.dl
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.3, ease }}
+              className="mt-12 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/[0.08] pt-8"
+            >
+              {profile.facts.map((f) => (
+                <div key={f.label}>
+                  <dt className="eyebrow">{f.label}</dt>
+                  <dd className="mt-1.5 text-white/85">{f.value}</dd>
+                </div>
+              ))}
+            </motion.dl>
+          )}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: 0.15 }}
+          className="space-y-6 text-lg md:text-xl leading-relaxed text-white/70 lg:pt-12"
+        >
+          {story.map((para, i) => (
+            <p key={i} className={i === 0 ? "text-white/85" : undefined}>
+              {para}
+            </p>
+          ))}
+          <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-base">
+            <ArrowLink href="/resume">The professional version</ArrowLink>
+            <ArrowLink href={`mailto:${email}`}>Say hello</ArrowLink>
+          </div>
         </motion.div>
       </section>
 
-      {/* Timeline */}
-      {milestones.length > 0 && (
-        <>
-          <div className="hr-fade" />
-          <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 sm:py-20 md:py-28">
-            <p className="text-[11px] tracking-[0.3em] uppercase text-white/30 mb-10 sm:mb-16">Timeline</p>
-            <ol className="relative border-l border-white/[0.08] ml-2 space-y-8">
-              {milestones.map((m, i) => (
-                <motion.li
-                  key={m.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.04 }}
-                  className="pl-8 relative"
-                >
-                  <span className="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-purple-400/50 ring-4 ring-[#050505]" />
-                  <p className="text-xs text-white/25 font-mono">{m.start_date?.slice(0, 4)}</p>
-                  <p className="text-white/80 text-sm md:text-base mt-1">{m.title}</p>
-                  {m.summary && <p className="text-sm text-white/35 mt-1 max-w-2xl leading-relaxed">{m.summary}</p>}
-                </motion.li>
-              ))}
-            </ol>
-          </section>
-        </>
+      {/* ── Timeline ── */}
+      {byYear.length > 0 && (
+        <Section
+          eyebrow="Timeline"
+          title={
+            <>
+              Moments <span className="italic text-white/45">that shaped the work</span>
+            </>
+          }
+          className="pb-24 md:pb-32"
+        >
+          <ol className="border-t border-white/[0.08]">
+            {byYear.map(([year, items], i) => (
+              <Reveal key={year} delay={Math.min(i, 6) * 0.03}>
+                <li className="grid grid-cols-[72px_1fr] md:grid-cols-[160px_1fr] gap-6 border-b border-white/[0.06] py-6">
+                  <span className="font-serif text-3xl md:text-4xl leading-none text-white/40">{year}</span>
+                  <div className="space-y-4">
+                    {items.map((m) => (
+                      <div key={m.id}>
+                        <p className="text-white">{m.title}</p>
+                        {m.summary && <p className="mt-0.5 text-[15px] text-white/50 leading-relaxed">{m.summary}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </Section>
       )}
 
-      <div className="hr-fade" />
+      {/* ── Outside of work ── */}
+      {interests.length > 0 && (
+        <Section
+          eyebrow="Outside of work"
+          title={
+            <>
+              What I do <span className="italic text-white/45">when I&apos;m not building</span>
+            </>
+          }
+          className="pb-24 md:pb-32"
+        >
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            {interests.map((it, i) => (
+              <Reveal key={it.id} delay={Math.min(i, 6) * 0.04}>
+                <div className="h-full rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-7">
+                  <p className="eyebrow">{it.label}</p>
+                  <p className="mt-3 font-serif text-[28px] leading-tight text-white">{it.title}</p>
+                  {it.summary && <p className="mt-2 text-[15px] leading-relaxed text-white/55">{it.summary}</p>}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+      )}
 
-      {/* Categories */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 sm:py-20 md:py-28">
-        <div role="tablist" aria-label="About categories" className="flex flex-wrap gap-2 mb-12">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={active === t.key}
-              onClick={() => setActive(t.key)}
-              className={`text-xs tracking-wide rounded-full px-3.5 py-1.5 border transition-colors ${
-                active === t.key
-                  ? "text-white border-white/40 bg-white/[0.06]"
-                  : "text-white/40 border-white/10 hover:text-white/75 hover:border-white/25"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-16">
-          {shown.map((g) => (
-            <div key={g.category.key}>
-              <h2 className="text-xl md:text-2xl font-semibold tracking-tight text-white mb-6">{g.category.label}</h2>
-              <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                <AnimatePresence mode="popLayout">
-                  {g.entries.map((e) => (
-                    <EntryCard key={e.id} e={e} label={e.role && e.role !== "attendee" ? e.role : undefined} />
-                  ))}
-                </AnimatePresence>
-              </motion.div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </>
+      {/* ── Community ── */}
+      {community.length > 0 && (
+        <Section
+          eyebrow="Community"
+          title={
+            <>
+              Showing up <span className="italic text-white/45">for the Twin Cities</span>
+            </>
+          }
+          className="pb-28 md:pb-40"
+        >
+          <ul className="grid md:grid-cols-2 gap-x-12 border-t border-white/[0.08]">
+            {community.map((e) => (
+              <Reveal key={e.id}>
+                <li className="flex items-start justify-between gap-4 border-b border-white/[0.06] py-5">
+                  <div>
+                    <p className="text-white">{e.title}</p>
+                    <p className="mt-0.5 text-sm text-white/45">
+                      {shortOrg(e.organization)} · {e.start_date?.slice(0, 4)}
+                    </p>
+                    {e.summary && <p className="mt-2 text-sm leading-relaxed text-white/55">{e.summary}</p>}
+                  </div>
+                  {e.role && <RoleChip role={e.role} />}
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+        </Section>
+      )}
+    </div>
   );
 }
